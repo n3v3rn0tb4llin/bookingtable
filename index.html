@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Terminbuchung</title>
+<style>
+body {
+  margin: 0;
+  background: #121212;
+  color: #f0f0f0;
+  font-family: sans-serif;
+}
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+}
+form {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+label { font-size: 14px; }
+input, select {
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid #444;
+  background: #1e1e1e;
+  color: white;
+}
+button {
+  padding: 10px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+}
+#whatsappBtn { background: #25D366; color: white; }
+#calendarBtn { background: #4285F4; color: white; }
+.quick {
+  display: flex;
+  gap: 10px;
+}
+.quick button {
+  flex: 1;
+}
+#stateMsg {
+  display: none;
+  font-size: 13px;
+  text-align: center;
+  opacity: 0.75;
+}
+#resetBtn { display: none; }
+</style>
+</head>
+<body>
+<div class="wrapper">
+<form id="f">
+  <label>Datum *</label>
+  <input type="date" id="d" required>
+
+  <div class="quick">
+    <button type="button" id="todayBtn">Heute</button>
+    <button type="button" id="tomorrowBtn">Morgen</button>
+  </div>
+
+  <label>Uhrzeit *</label>
+  <select id="t" required></select>
+
+  <label>Ort *</label>
+  <select id="o" required></select>
+
+  <label>Teilnehmer</label>
+  <select id="p" required>
+    <option value="1">Alleine</option>
+    <option value="2">Ich komme mit 1 Person</option>
+    <option value="3">Ich komme mit 2 Personen</option>
+    <option value="4">Ich komme mit 3 Personen</option>
+    <option value="5">Ich komme mit 4 Personen</option>
+  </select>
+
+  <button id="whatsappBtn" type="submit">Via WhatsApp einladen</button>
+  <button id="calendarBtn" type="button">In Google Kalender</button>
+
+  <p id="stateMsg">
+    Einladung versendet. Änderungen bitte direkt in WhatsApp klären.
+  </p>
+
+  <button id="resetBtn" type="button">Neuen Termin buchen</button>
+</form>
+</div>
+
+<script>
+window.onload = () => {
+  const d = document.getElementById("d");
+  const t = document.getElementById("t");
+  const o = document.getElementById("o");
+  const p = document.getElementById("p");
+  const f = document.getElementById("f");
+  const stateMsg = document.getElementById("stateMsg");
+  const resetBtn = document.getElementById("resetBtn");
+  const todayBtn = document.getElementById("todayBtn");
+  const tomorrowBtn = document.getElementById("tomorrowBtn");
+  const calendarBtn = document.getElementById("calendarBtn");
+
+  /* Datum ab heute */
+  const today = new Date();
+  const isoToday = today.toISOString().split("T")[0];
+  d.min = isoToday;
+
+  /* Quick Buttons */
+  todayBtn.onclick = () => d.value = isoToday;
+  tomorrowBtn.onclick = () => {
+    const tmr = new Date();
+    tmr.setDate(today.getDate() + 1);
+    d.value = tmr.toISOString().split("T")[0];
+  };
+
+  /* Orte */
+  const locations = ["Büro", "Home Office", "Café", "Park"];
+  locations.forEach(loc => {
+    const option = document.createElement("option");
+    option.value = loc;
+    option.textContent = loc;
+    o.appendChild(option);
+  });
+
+  /* Uhrzeiten 24h in 15-Minuten-Schritten */
+  for(let h=0; h<24; h++){
+    for(let m=0; m<60; m+=15){
+      const hh = h.toString().padStart(2,'0');
+      const mm = m.toString().padStart(2,'0');
+      const option = document.createElement("option");
+      option.value = `${hh}:${mm}`;
+      option.textContent = `${hh}:${mm}`;
